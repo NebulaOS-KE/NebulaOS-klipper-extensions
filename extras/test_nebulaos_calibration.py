@@ -2719,6 +2719,35 @@ class AutoCalibrateMeshBeforeLiveOffsetTest(unittest.TestCase):
         staged = printer.lookup_object('configfile').set_calls
         self.assertEqual([c[:2] for c in staged], [('bltouch', 'z_offset')])
 
+    def test_precise_mesh_setting_adds_its_probe_args(self):
+        # #37: Auto Calibration's mesh follows the "Precise bed mesh" switch.
+        class Precise:
+            def __init__(self, args):
+                self.args = args
+
+            def probe_args(self, eventtime=None):
+                return self.args
+        for args, expected in (
+                ('SAMPLES=2 SAMPLES_RESULT=average', {'SAMPLES': '2',
+                                                      'SAMPLES_RESULT': 'average'}),
+                ('', {})):
+            probe_obj = FakeProbeObj(z_offset=1.795)
+            printer, gcode, coord = _build_auto_calibrate(
+                FakeZOffsetProbe(is_calibrated=True), probe_obj,
+                config_overrides={'journal_path':
+                                  os.path.join(self.tmpdir, 'p%d.json' % len(args))})
+            probe_obj.probe_offsets = RecordingProbeOffsets(gcode, 1.795)
+            printer.add_object('nebulaos_precise_mesh', Precise(args))
+            seen = []
+            gcode.commands['_NEBULAOS_NOZZLE_CLEAN'] = lambda gcmd: None
+            gcode.commands['BED_MESH_CALIBRATE'] = lambda gcmd: seen.append(
+                dict(gcmd._params))
+            with self.assertRaises(RestartTriggered):
+                coord.cmd_auto_calibrate(fake.FakeGCmd({}))
+            self.assertEqual(len(seen), 1)
+            params = {k: v for k, v in seen[0].items() if k != 'PROFILE'}
+            self.assertEqual(params, expected, args)
+
     def test_failed_mesh_never_applies_the_new_offset_live(self):
         probe_obj = FakeProbeObj(z_offset=1.795)
         printer, gcode, coord = _build_auto_calibrate(

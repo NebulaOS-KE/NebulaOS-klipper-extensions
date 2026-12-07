@@ -1794,7 +1794,12 @@ class NebulaOSCalibration:
             self._auto_calibrate_check_cancel(journal, time.time())
 
             self._auto_calibrate_advance(journal, 'bed_mesh', time.time())
-            run('BED_MESH_CALIBRATE PROFILE=%s' % (self.bed_mesh_profile,))
+            # #37: the "Precise bed mesh" printer setting (double tap,
+            # averaged) applies here too; '' when it is off or absent.
+            precise = self.printer.lookup_object('nebulaos_precise_mesh', None)
+            mesh_args = precise.probe_args() if precise is not None else ''
+            run(('BED_MESH_CALIBRATE PROFILE=%s %s'
+                 % (self.bed_mesh_profile, mesh_args)).rstrip())
             # C2: the new z_offset goes live only now, after the mesh was
             # probed with the same z_offset the axes were homed with (the
             # value is already staged in configfile; after the SAVE_CONFIG

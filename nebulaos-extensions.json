@@ -73,6 +73,8 @@
     {"path": "extras/nebulaos_memory.py", "role": "runtime"},
     {"path": "extras/nebulaos_z_adjust.py", "role": "runtime"},
     {"path": "extras/nebulaos_bed_soak.py", "role": "runtime"},
+    {"path": "extras/nebulaos_remembered_switch.py", "role": "runtime"},
+    {"path": "extras/nebulaos_precise_mesh.py", "role": "runtime"},
     {"path": "extras/nebulaos_beeper.py", "role": "runtime"},
     {"path": "extras/nebulaos_shaper_graph.py", "role": "runtime"},
 
@@ -105,6 +107,7 @@
     {"path": "extras/test_nebulaos_memory.py", "role": "test"},
     {"path": "extras/test_nebulaos_z_adjust.py", "role": "test"},
     {"path": "extras/test_nebulaos_bed_soak.py", "role": "test"},
+    {"path": "extras/test_nebulaos_precise_mesh.py", "role": "test"},
     {"path": "extras/test_nebulaos_beeper.py", "role": "test"},
     {"path": "extras/test_nebulaos_shaper_graph.py", "role": "test"}
   ],

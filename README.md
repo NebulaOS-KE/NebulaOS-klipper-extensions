@@ -62,7 +62,7 @@ update supervisor. See `docs/NEBULAOS_EXTENSIONS_BRANCH_STRATEGY.md` in the firm
 
 ## Modules
 
-`nebulaos-extensions.json` lists 60 managed files: 30 `role: runtime` and 30 `role: test`. All of
+`nebulaos-extensions.json` lists 65 managed files: 33 `role: runtime` and 32 `role: test`. All of
 them are composed (the tests import runtime modules relative to the `extras` package). Runtime
 modules:
 
@@ -86,6 +86,10 @@ modules:
 | `nebulaos_raw_contact` | Weight-free (automatic) load-cell contact detection (G83b/G99): qualified profile `ke-stock-v1` (6400 counts, polarity -1), the per-mode arming rule for every touch |
 | `z_compensate` | Per-print auto Z offset, compatible with the stock `[z_compensate]` section |
 | `nozzle_clear` | Nozzle wipe routine using the load-cell contact probe |
+| **Print start settings** (the screen's Settings > Printer > Print start and Mainsail flip the same `[output_pin]` switches) | |
+| `nebulaos_bed_soak` | Remembers the "Bed soak before printing" switch (`Bed_Warp_Stabilisation`) across Klipper restarts |
+| `nebulaos_precise_mesh` | The "Precise bed mesh" switch (`Precise_Bed_Mesh`, #37): remembered, and gives START_PRINT and Auto Calibration the double-tap probe parameters (`SAMPLES=2`, averaged, tolerance + retries) |
+| `nebulaos_remembered_switch` | Shared helper: an `[output_pin]` switch kept in a small JSON file (atomic writes, `SET_PIN` wrapper) |
 | **Power-loss recovery** | |
 | `nebulaos_power_loss_recovery` | Power-loss recovery on public Klipper interfaces (EEPROM record + JSON sidecar) |
 | `nebulaos_plr_journal` | EEPROM journal codec for power-loss recovery (pure stdlib) |
